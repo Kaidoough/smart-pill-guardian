@@ -19,6 +19,14 @@ const assets = {
   model: modelAsset,
 }
 
+function supportsWebGL() {
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl')
+  if (!context) return false
+  context.getExtension('WEBGL_lose_context')?.loseContext()
+  return true
+}
+
 const navigation = [
   { to: '/', label: 'Overview', end: true },
   { to: '/how-it-works', label: 'How it works' },
@@ -305,6 +313,10 @@ function HowItWorks() {
   useEffect(() => {
     const viewer = viewerRef.current
     if (!viewer) return undefined
+    if (!supportsWebGL()) {
+      setModelState('unsupported')
+      return undefined
+    }
     let active = true
     const handleLoad = () => { if (active) setModelState('loaded') }
     const handleError = (event) => {
@@ -344,14 +356,16 @@ function HowItWorks() {
             </button>
             <p className="model-hint"><Info size={14} /> 3D controls work with a mouse, touch, or keyboard. Reduced-motion preference disables auto-rotate by default.</p>
           </div>
-          <div className={`model-stage ${modelState === 'error' ? 'model-failed' : ''}`} aria-busy={modelState === 'loading'}>
+          <div className={`model-stage ${modelState === 'error' ? 'model-failed' : ''} ${modelState === 'unsupported' ? 'model-unsupported' : ''}`} aria-busy={modelState === 'loading'}>
             <div className="model-label"><span className="caption-dot" /> INTERACTIVE 3D · V3</div>
             {modelState === 'loading' && <p className="model-loading" role="status">Loading the 3D model…</p>}
-            {modelState === 'error' && (
-              <div className="model-error" role="alert">
+            {(modelState === 'error' || modelState === 'unsupported') && (
+              <div className="model-error" role={modelState === 'error' ? 'alert' : 'status'}>
                 <img src={assets.product} alt="Fallback product concept render of Smart Pill Guardian V3" />
-                <p>The interactive model could not load. The concept render is shown instead.</p>
-                <button className="button button-outline" onClick={() => setModelAttempt((attempt) => attempt + 1)}>Try loading again</button>
+                <p>{modelState === 'unsupported'
+                  ? 'This browser or device does not support WebGL. The static concept render is shown instead.'
+                  : 'The interactive model could not load. The concept render is shown instead.'}</p>
+                {modelState === 'error' && <button className="button button-outline" onClick={() => setModelAttempt((attempt) => attempt + 1)}>Try loading again</button>}
                 <a className="inline-link" href={assets.model} download>Download the GLB model</a>
               </div>
             )}
