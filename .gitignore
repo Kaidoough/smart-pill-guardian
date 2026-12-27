@@ -1,0 +1,21 @@
+node_modules/
+dist/
+coverage/
+*.local
+.DS_Store
+
+# Local environment and package-manager credentials
+.env
+.env.*
+!.env.example
+.npmrc
+
+# Private keys, certificates, and credential files
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials*.json
+secrets*.json
